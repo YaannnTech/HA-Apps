@@ -42,6 +42,22 @@ These options are on the app's **Configuration** tab in Home Assistant. Changes 
 - Call recording is opt-in in the web UI's dialog settings.
 - On first start the app takes Home Assistant's timezone. You can change it later in the web UI's settings.
 
+## Local API
+
+Software on the Home Assistant host, such as an integration or an automation, can reach four API calls on `127.0.0.1` at the Ingress port without Ingress authentication. The app log shows the address at start.
+
+- `GET /api/calls`
+- `GET /api/status`
+- `POST /api/rate`
+- `POST /api/whitelist`
+
+Only these method and path pairs are open. Notes:
+
+- Use `127.0.0.1`, not `localhost` (which can resolve to `::1`, where the app does not listen).
+- The Ingress port is assigned by the Supervisor, so use the address from the app log.
+- `GET /api/status` also returns read-only settings, such as the webhook URL and the SIP user, but no passwords.
+- Every other path and method from `127.0.0.1`, and every request from other addresses that do not come through Ingress, is rejected with 403 (except `/health`, which only answers `ok`). Settings can only be changed through Ingress.
+
 ## Network
 
 The app uses host networking so SIP and RTP can use their configured UDP ports.

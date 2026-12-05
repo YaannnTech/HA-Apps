@@ -1,3 +1,7 @@
+# 2.0.2.2
+
+- Add a local API for software on the Home Assistant host: `GET /api/calls`, `GET /api/status`, `POST /api/rate` and `POST /api/whitelist` answer on `127.0.0.1` at the Ingress port without Ingress authentication. All other paths and methods stay behind Ingress. The app log shows the address at start.
+
 # 2.0.2.1
 
 - Update to PhoneBlock firmware 2.0.2 (package `phoneblock-dongle` 2.0.2). Firmware release notes: [2.0.2](https://github.com/haumacher/phoneblock/blob/master/phoneblock-dongle/firmware/release-notes/2.0.2.md).
