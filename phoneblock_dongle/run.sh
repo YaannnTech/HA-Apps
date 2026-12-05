@@ -228,6 +228,7 @@ sed -e "s/@INGRESS_PORT@/${ingress_port}/g" \
     /etc/nginx/phoneblock.conf.template \
     > /etc/nginx/conf.d/phoneblock.conf
 nginx
+bashio::log.info "Local API for Home Assistant (GET /api/calls, /api/status; POST /api/rate, /api/whitelist): http://127.0.0.1:${ingress_port}"
 bashio::log.info "PhoneBlock web server bound to dynamic loopback port ${web_port}"
 
 # The service re-tests the token daily; surface a rejection without log digging.
