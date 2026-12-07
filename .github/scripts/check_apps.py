@@ -116,6 +116,22 @@ def check_app(app, base):
             f"{app}/CHANGELOG.md", f"First entry is '{heading}', expected '# {version}'"
         )
 
+    # The root README's app table shows each version as plain text.
+    rows = [
+        l
+        for l in (ROOT / "README.md").read_text().splitlines()
+        if l.startswith("|") and f'src="{app}/icon.png"' in l
+    ]
+    if len(rows) != 1:
+        error("README.md", f"Expected one app table row for {app}, found {len(rows)}")
+    else:
+        cells = [c.strip() for c in rows[0].strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[2] != version:
+            error(
+                "README.md",
+                f"Version for {app} is '{cells[2] if len(cells) > 2 else ''}', expected '{version}'",
+            )
+
     if app in UPSTREAM_PINS:
         pin_re, version_re = UPSTREAM_PINS[app]
         pins = re.findall(pin_re, (ROOT / app / "Dockerfile").read_text(), re.MULTILINE)
