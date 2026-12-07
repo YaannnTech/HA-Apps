@@ -15,7 +15,7 @@ A Home Assistant app repository (formerly "add-on" repository; use "app" in all 
 
 ## Anatomy of an app
 
-- `config.yaml`: Supervisor manifest. `version` must be bumped for Home Assistant to offer an update and rebuild the image; text-only changes can ship without a bump.
+- `config.yaml`: Supervisor manifest. `version` must be bumped for Home Assistant to offer an update and rebuild the image; text-only changes can ship without a bump. A bump also updates the version in the root `README.md` app table (plain text, no shields.io badge; those failed to load when shields.io was slow).
 - `translations/en.yaml`: labels for the Configuration tab. Its keys must match the `schema` keys in `config.yaml` exactly (no leftovers for removed options).
 - `CHANGELOG.md`: newest version first, one entry per version bump; older entries are history and stay as written.
 - `README.md` (Info tab); `tuya_ipc_bridge` and `phoneblock_dongle` also have `DOCS.md` (Documentation tab).
@@ -53,7 +53,7 @@ GitHub Pages builds the repository from `main` (root, default Primer theme, no `
 `.github/workflows/ci.yml` runs on pushes to `main`, pull requests and manual runs:
 
 - `git diff --check`, ShellCheck on every `*.sh` (bash for bashio shebangs), Hadolint on every Dockerfile (accepted rules in `.hadolint.yaml`, each with its reason), `ruff check` on every `*.py`.
-- `.github/scripts/check_apps.py check`: Translation labels match the options, the first CHANGELOG entry is the config version, the version matches the upstream pin (`UPSTREAM_PINS`), a changed version sorts higher in AwesomeVersion, and a warning when image files changed without a version bump.
+- `.github/scripts/check_apps.py check`: Translation labels match the options, the first CHANGELOG entry is the config version, the version matches the upstream pin (`UPSTREAM_PINS`), the root `README.md` app table shows the config version as plain text, a changed version sorts higher in AwesomeVersion, and a warning when image files changed without a version bump.
 - Frenck's app linter on every app, and an amd64 `docker build` of each app whose image files changed (all apps on a manual run), with build args from `build.yaml`.
 
 Tool versions are pinned in the workflow. Locally, the same checks run in a throwaway `python:3.13-alpine` container with the pinned packages. A new app that pins an upstream version needs an entry in `UPSTREAM_PINS`.

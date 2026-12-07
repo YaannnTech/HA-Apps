@@ -5,17 +5,17 @@ Self-hosted services packaged as Home Assistant apps (formerly called add-ons).
 [![Add repository to my Home Assistant][add-repo-badge]][add-repo]
 
 [![CI](https://github.com/YaannnTech/HA-Apps/actions/workflows/ci.yml/badge.svg)](https://github.com/YaannnTech/HA-Apps/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/YaannnTech/HA-Apps)][license]
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)][license]
 ![Architectures: amd64, aarch64](https://img.shields.io/badge/arch-amd64%20%7C%20aarch64-blue)
 
 ## Apps
 
 | | App | Version | Description |
 |:-:|---|---|---|
-| <img src="phoneblock_dongle/icon.png" width="48" alt=""> | [PhoneBlock][readme-phoneblock] | ![Version][v-phoneblock] | Runs the [PhoneBlock][phoneblock-dongle] SIP spam-call blocker in HA, no ESP32 dongle needed. |
-| <img src="chhoto_url/icon.png" width="48" alt=""> | [Chhoto URL][readme-chhoto] | ![Version][v-chhoto] | Runs [Chhoto URL][chhoto-upstream], a simple self-hosted URL shortener. |
-| <img src="kokoro_fastapi/icon.png" width="48" alt=""> | [Kokoro-FastAPI][readme-kokoro] | ![Version][v-kokoro] | Runs the [Kokoro-FastAPI][kokoro-upstream] text-to-speech server locally on the Home Assistant host. |
-| <img src="tuya_ipc_bridge/icon.png" width="48" alt=""> | [Tuya IPC Bridge][readme-tuya] | ![Version][v-tuya] | Bridges Tuya IP camera streams to RTSP for cameras the native Tuya integration does not support. |
+| <img src="phoneblock_dongle/icon.png" width="48" alt=""> | [PhoneBlock][readme-phoneblock] | 2.0.2.2 | Runs the [PhoneBlock][phoneblock-dongle] SIP spam-call blocker in HA, no ESP32 dongle needed. |
+| <img src="chhoto_url/icon.png" width="48" alt=""> | [Chhoto URL][readme-chhoto] | 7.11.10.1 | Runs [Chhoto URL][chhoto-upstream], a simple self-hosted URL shortener. |
+| <img src="kokoro_fastapi/icon.png" width="48" alt=""> | [Kokoro-FastAPI][readme-kokoro] | 0.10.0.1 | Runs the [Kokoro-FastAPI][kokoro-upstream] text-to-speech server locally on the Home Assistant host. |
+| <img src="tuya_ipc_bridge/icon.png" width="48" alt=""> | [Tuya IPC Bridge][readme-tuya] | 0.15.0 | Bridges Tuya IP camera streams to RTSP for cameras the native Tuya integration does not support. |
 
 ## Installation
 
@@ -53,7 +53,3 @@ These apps package the work of the following projects:
 [readme-chhoto]: chhoto_url/README.md
 [readme-kokoro]: kokoro_fastapi/README.md
 [readme-tuya]: tuya_ipc_bridge/README.md
-[v-phoneblock]: https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FYaannnTech%2FHA-Apps%2Fmain%2Fphoneblock_dongle%2Fconfig.yaml&query=%24.version&label=
-[v-chhoto]: https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FYaannnTech%2FHA-Apps%2Fmain%2Fchhoto_url%2Fconfig.yaml&query=%24.version&label=
-[v-kokoro]: https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FYaannnTech%2FHA-Apps%2Fmain%2Fkokoro_fastapi%2Fconfig.yaml&query=%24.version&label=
-[v-tuya]: https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FYaannnTech%2FHA-Apps%2Fmain%2Ftuya_ipc_bridge%2Fconfig.yaml&query=%24.version&label=
