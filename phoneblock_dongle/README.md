@@ -12,6 +12,7 @@ This app runs the Linux build of the [PhoneBlock Dongle](https://phoneblock.net/
 - Plays an announcement in your language (or your own) or runs an interactive dialog.
 - Optional call recording.
 - Setup wizard in the web UI: Sets itself up on a Fritz!Box with just the admin password and connects your PhoneBlock account by code.
+- Works with the [PhoneBlock integration](https://github.com/YaannnTech/HA-PhoneBlock-Integration): A dashboard card with the recent calls and Spam and Whitelist buttons, plus call counters and status entities in Home Assistant.
 
 ## Requirements
 

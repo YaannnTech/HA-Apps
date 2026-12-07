@@ -58,6 +58,8 @@ Only these method and path pairs are open. Notes:
 - `GET /api/status` also returns read-only settings, such as the webhook URL and the SIP user, but no passwords.
 - Every other path and method from `127.0.0.1`, and every request from other addresses that do not come through Ingress, is rejected with 403 (except `/health`, which only answers `ok`). Settings can only be changed through Ingress.
 
+The [PhoneBlock integration](https://github.com/YaannnTech/HA-PhoneBlock-Integration) uses this API. It finds the app and its port by itself, so you do not need the address from the log for it.
+
 ## Network
 
 The app uses host networking so SIP and RTP can use their configured UDP ports.
