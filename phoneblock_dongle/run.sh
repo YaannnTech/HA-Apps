@@ -121,8 +121,9 @@ fi
 addon_slug="$(jq -r '.data.slug // "phoneblock_dongle"' <<< "${addon_info}")"
 config_link="/config/app/${addon_slug}/config"
 
-# Needs homeassistant_api: true in config.yaml.
-notify_ha() {
+# Needs homeassistant_api: true in config.yaml. Returns curl's status;
+# notify_ha ignores it, so a Core outage does not stop the app.
+send_ha_notification() {
     local service="$1" notification_id="$2" title="${3:-}" message="${4:-}" payload
     if [ "${service}" = "create" ]; then
         payload="$(jq -n --arg id "${notification_id}" --arg title "${title}" --arg message "${message}" \
@@ -134,7 +135,10 @@ notify_ha() {
         -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
         -H "Content-Type: application/json" \
         -d "${payload}" \
-        "http://supervisor/core/api/services/persistent_notification/${service}" >/dev/null 2>&1 || true
+        "http://supervisor/core/api/services/persistent_notification/${service}" >/dev/null 2>&1
+}
+notify_ha() {
+    send_ha_notification "$@" || true
 }
 
 TOKEN_NOTIFICATION_ID="phoneblock_dongle_token_invalid"
@@ -161,6 +165,24 @@ if [ -n "${phoneblock_token}" ]; then
     esac
 else
     notify_ha dismiss "${TOKEN_NOTIFICATION_ID}"
+fi
+
+# Point to the companion integration once. The flag is only written after Home
+# Assistant answered (integration found or hint sent), so a start while Core
+# is down tries again next time.
+INTEGRATION_HINT_FLAG=/data/.integration_hint_shown
+if [ ! -e "${INTEGRATION_HINT_FLAG}" ] \
+    && ha_components="$(curl -sf --max-time 10 -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
+        http://supervisor/core/api/config | jq -ec '.components')"; then
+    hint_link="https://my.home-assistant.io/redirect/hacs_repository/?owner=YaannnTech&repository=HA-PhoneBlock-Integration&category=integration"
+    hint_message="A [companion integration with dashboard card](${hint_link}) is available for the PhoneBlock app."
+    hint_message+=" It keeps all-time call statistics and offers a dashboard card with the recent calls and Spam and Whitelist buttons."
+    hint_message+=" Install it from the Marketplace (HACS). This hint is only shown once."
+    if jq -e 'index("phoneblock")' <<< "${ha_components}" >/dev/null \
+        || send_ha_notification create "phoneblock_dongle_integration_hint" \
+            "PhoneBlock: companion integration available" "${hint_message}"; then
+        touch "${INTEGRATION_HINT_FLAG}"
+    fi
 fi
 
 WEB_PORT_FILE=/run/phoneblock-web-port
