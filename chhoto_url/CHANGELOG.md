@@ -1,3 +1,12 @@
+# 7.11.13.1
+
+- Update Chhoto URL to upstream release 7.11.13 (includes 7.11.11 and 7.11.12).
+- Upstream checks the database at start and refuses to start on a damaged one.
+- Cleanup runs a quick check and every backup is checked; a bad backup is deleted.
+- If the start check fails, the app now shows a Home Assistant notification with the steps to restore the app from a backup.
+
+See the [upstream releases](https://github.com/SinTan1729/chhoto-url/releases) for details.
+
 # 7.11.10.1
 
 - Update Chhoto URL to upstream release 7.11.10.

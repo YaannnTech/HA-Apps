@@ -35,6 +35,14 @@ supervisor_get() {
 	wget -qO- --header "Authorization: Bearer ${SUPERVISOR_TOKEN:-}" "http://supervisor$1" 2>/dev/null || true
 }
 
+supervisor_post() {
+	wget -qO- -T 5 \
+		--header "Authorization: Bearer ${SUPERVISOR_TOKEN:-}" \
+		--header "Content-Type: application/json" \
+		--post-data "$2" \
+		"http://supervisor$1" >/dev/null 2>&1
+}
+
 # Host from HA's internal URL, else the host's primary IPv4, joined with this app's published port.
 default_site_url() {
 	port="$(supervisor_get /addons/self/info | jq -r '.data.network["4567/tcp"] // empty' 2>/dev/null || true)"
@@ -74,6 +82,66 @@ if [ ! -s "$session_key_file" ]; then
 fi
 export CHHOTO_SESSION_MASTER_KEY
 CHHOTO_SESSION_MASTER_KEY="$(cat "$session_key_file")"
+
+notification_id=chhoto_url_database_damaged
+if [ -f /data/urls.sqlite ]; then
+	if database_check_output="$(sqlite3 -readonly -cmd '.timeout 5000' /data/urls.sqlite 'PRAGMA integrity_check;' 2>&1)"; then
+		database_check_status=0
+	else
+		database_check_status=$?
+	fi
+
+	# Damage: integrity_check ran and found errors, or SQLite reports a corrupt file.
+	# Any other error (locked, cannot open) proves nothing; upstream runs its own check next.
+	database_damaged=false
+	if [ "$database_check_status" -eq 0 ]; then
+		[ "$database_check_output" = ok ] || database_damaged=true
+	else
+		case "$database_check_output" in
+		*malformed* | *"not a database"* | *corrupt*) database_damaged=true ;;
+		esac
+	fi
+
+	if [ "$database_check_status" -eq 0 ] && [ "$database_damaged" = false ]; then
+		echo "Database integrity check passed."
+	elif [ "$database_damaged" = false ]; then
+		echo "Database integrity check inconclusive, starting anyway: $(printf '%s\n' "$database_check_output" | head -n 1)"
+		keep_notification=true
+	else
+		echo "Database integrity check failed; sqlite3 output follows:"
+		if [ -n "$database_check_output" ]; then
+			printf '%s\n' "$database_check_output" |
+				sed -n '1,5{s/^/Database integrity check: /;p;}'
+		else
+			echo "Database integrity check: (no output)"
+		fi
+		echo "Creating Home Assistant notification for damaged database."
+		notification_message='The app found errors in its link database and stopped so it does not overwrite good data.
+
+1. Go to [Settings > System > Backups](/config/backup) and pick the most recent backup from before the problem started.
+2. Restore only the Chhoto URL app from it, not the whole system.
+3. Start the app. This message disappears once the database passes the check.
+
+Links created after that backup are lost.'
+		notification_body="$(jq -n \
+			--arg title "Chhoto URL: Database damaged" \
+			--arg message "$notification_message" \
+			--arg notification_id "$notification_id" \
+			'{title: $title, message: $message, notification_id: $notification_id}')"
+		supervisor_post /core/api/services/persistent_notification/create "$notification_body" ||
+			echo "Could not create the Home Assistant notification."
+		exit 1
+	fi
+else
+	echo "Database integrity check skipped: /data/urls.sqlite does not exist."
+fi
+
+# Clear a notification from an earlier failed start, but not on an inconclusive check.
+if [ "${keep_notification:-false}" = false ]; then
+	dismiss_body="$(jq -n --arg notification_id "$notification_id" \
+		'{notification_id: $notification_id}')"
+	supervisor_post /core/api/services/persistent_notification/dismiss "$dismiss_body" || true
+fi
 
 cd /app
 exec /app/chhoto-url
