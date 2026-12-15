@@ -42,6 +42,11 @@ All settings are on the app's **Configuration** tab:
 
 Optional settings without a value are hidden; enable **Show unused optional configuration options** on the Configuration tab to see them.
 
+## Database check
+
+The app checks the link database before starting. If the check finds damage, the app stops and shows a Home Assistant notification. Restore only the Chhoto URL app from
+**Settings > System > Backups**. Once the database passes the check, the notification disappears.
+
 ## Related links
 
 - [Chhoto URL upstream repository](https://github.com/SinTan1729/chhoto-url)

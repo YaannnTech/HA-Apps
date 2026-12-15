@@ -1,4 +1,4 @@
-FROM sintan1729/chhoto-url:7.11.10-alpine
+FROM sintan1729/chhoto-url:7.11.13-alpine
 
 ARG BUILD_VERSION
 ARG BUILD_ARCH
@@ -10,8 +10,8 @@ LABEL \
 	org.opencontainers.image.title="Chhoto URL" \
 	org.opencontainers.image.source="https://github.com/SinTan1729/chhoto-url"
 
-# jq is used by run.sh to read Home Assistant's /data/options.json and the Supervisor API.
-RUN apk add --no-cache jq
+# jq reads options and builds Supervisor API requests; sqlite3 checks the database at startup.
+RUN apk add --no-cache jq sqlite
 
 # A failed clipboard copy (blocked in the Ingress iframe / over http) wipes CONFIG, crashing the table redraw.
 RUN sed -i 's/console\.log(e),clearCachedState(),showAlert(\(.\)Could not copy/console.log(e),showAlert(\1Could not copy/' /app/frontend/base/static/script.js \
