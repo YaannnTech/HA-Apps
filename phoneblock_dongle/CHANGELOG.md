@@ -1,3 +1,11 @@
+# 2.0.2.3
+
+- Open the web UI through Home Assistant also from outside the home network (Home Assistant Cloud, a reverse proxy or Tailscale). With current Home Assistant versions the service saw the browser's address and refused it as not local.
+- Show a one-time Home Assistant notification that points to the companion integration with its dashboard card, if the integration is not set up in Home Assistant.
+- The "token rejected" notification also explains how to link the account again when the PhoneBlock token field is empty.
+- Use a phone with a circle-slash as the sidebar icon.
+- Update the base image to base-debian trixie-2026.11.1.
+
 # 2.0.2.2
 
 - Add a local API for software on the Home Assistant host: `GET /api/calls`, `GET /api/status`, `POST /api/rate` and `POST /api/whitelist` answer on `127.0.0.1` at the Ingress port without Ingress authentication. All other paths and methods stay behind Ingress. The app log shows the address at start.

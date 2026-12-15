@@ -12,7 +12,7 @@ Self-hosted services packaged as Home Assistant apps (formerly called add-ons).
 
 | | App | Version | Description |
 |:-:|---|---|---|
-| <img src="phoneblock_dongle/icon.png" width="48" alt=""> | [PhoneBlock][readme-phoneblock] | 2.0.2.2 | Runs the [PhoneBlock][phoneblock-dongle] SIP spam-call blocker in HA, no ESP32 dongle needed. |
+| <img src="phoneblock_dongle/icon.png" width="48" alt=""> | [PhoneBlock][readme-phoneblock] | 2.0.2.3 | Runs the [PhoneBlock][phoneblock-dongle] SIP spam-call blocker in HA, no ESP32 dongle needed. |
 | <img src="chhoto_url/icon.png" width="48" alt=""> | [Chhoto URL][readme-chhoto] | 7.11.10.1 | Runs [Chhoto URL][chhoto-upstream], a simple self-hosted URL shortener. |
 | <img src="kokoro_fastapi/icon.png" width="48" alt=""> | [Kokoro-FastAPI][readme-kokoro] | 0.10.0.1 | Runs the [Kokoro-FastAPI][kokoro-upstream] text-to-speech server locally on the Home Assistant host. |
 | <img src="tuya_ipc_bridge/icon.png" width="48" alt=""> | [Tuya IPC Bridge][readme-tuya] | 0.15.0 | Bridges Tuya IP camera streams to RTSP for cameras the native Tuya integration does not support. |

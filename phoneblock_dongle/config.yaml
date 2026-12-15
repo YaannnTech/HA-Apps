@@ -1,5 +1,5 @@
 name: PhoneBlock
-version: "2.0.2.2"
+version: "2.0.2.3"
 slug: phoneblock_dongle
 description: Run the "Phoneblock Dongle" as a Home Assistant App instead of a physical ESP32 Dongle
 url: https://github.com/YaannnTech/HA-Apps/tree/main/phoneblock_dongle
@@ -21,5 +21,5 @@ ingress: true
 ingress_port: 0
 hassio_api: true
 homeassistant_api: true
-panel_icon: mdi:phone-alert
+panel_icon: mdi:phone-cancel
 panel_title: PhoneBlock
