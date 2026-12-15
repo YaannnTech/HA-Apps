@@ -131,7 +131,7 @@ send_ha_notification() {
     else
         payload="$(jq -n --arg id "${notification_id}" '{notification_id: $id}')"
     fi
-    curl -sf -X POST \
+    curl -sf --max-time 10 -X POST \
         -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
         -H "Content-Type: application/json" \
         -d "${payload}" \
@@ -143,8 +143,12 @@ notify_ha() {
 
 TOKEN_NOTIFICATION_ID="phoneblock_dongle_token_invalid"
 notify_token_rejected() {
-    notify_ha create "${TOKEN_NOTIFICATION_ID}" "PhoneBlock: token rejected" \
-        "PhoneBlock rejected the API token. Open the app's **Configuration** tab ([Open configuration](${config_link})), enter a valid **PhoneBlock token** or clear the field, save, and restart the app. Without a token you can link your account in the app's web UI."
+    local message
+    message="PhoneBlock rejected the API token. If the **PhoneBlock token** field on the app's "
+    message+="**Configuration** tab ([Open configuration](${config_link})) is filled, enter a valid token or clear the field, save, and restart the app. "
+    message+="If the field is empty, or after you cleared it, open the app's web UI and click **Renew** next to the PhoneBlock token on the **Status** page to link your account again."
+    notify_ha create "${TOKEN_NOTIFICATION_ID}" "PhoneBlock: Token rejected" \
+        "${message}"
 }
 
 # Only a definite 401/403 blocks the start; an outage must not keep a good setup offline.
@@ -180,7 +184,7 @@ if [ ! -e "${INTEGRATION_HINT_FLAG}" ] \
     hint_message+=" Install it from the Marketplace (HACS). This hint is only shown once."
     if jq -e 'index("phoneblock")' <<< "${ha_components}" >/dev/null \
         || send_ha_notification create "phoneblock_dongle_integration_hint" \
-            "PhoneBlock: companion integration available" "${hint_message}"; then
+            "PhoneBlock: Companion integration available" "${hint_message}"; then
         touch "${INTEGRATION_HINT_FLAG}"
     fi
 fi
