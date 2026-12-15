@@ -40,7 +40,7 @@ supervisor_post() {
 		--header "Authorization: Bearer ${SUPERVISOR_TOKEN:-}" \
 		--header "Content-Type: application/json" \
 		--post-data "$2" \
-		"http://supervisor$1" >/dev/null 2>&1 || true
+		"http://supervisor$1" >/dev/null 2>&1
 }
 
 # Host from HA's internal URL, else the host's primary IPv4, joined with this app's published port.
@@ -85,14 +85,28 @@ CHHOTO_SESSION_MASTER_KEY="$(cat "$session_key_file")"
 
 notification_id=chhoto_url_database_damaged
 if [ -f /data/urls.sqlite ]; then
-	if database_check_output="$(sqlite3 -readonly /data/urls.sqlite 'PRAGMA integrity_check;' 2>&1)"; then
+	if database_check_output="$(sqlite3 -readonly -cmd '.timeout 5000' /data/urls.sqlite 'PRAGMA integrity_check;' 2>&1)"; then
 		database_check_status=0
 	else
 		database_check_status=$?
 	fi
 
-	if [ "$database_check_status" -eq 0 ] && [ "$database_check_output" = ok ]; then
+	# Damage: integrity_check ran and found errors, or SQLite reports a corrupt file.
+	# Any other error (locked, cannot open) proves nothing; upstream runs its own check next.
+	database_damaged=false
+	if [ "$database_check_status" -eq 0 ]; then
+		[ "$database_check_output" = ok ] || database_damaged=true
+	else
+		case "$database_check_output" in
+		*malformed* | *"not a database"* | *corrupt*) database_damaged=true ;;
+		esac
+	fi
+
+	if [ "$database_check_status" -eq 0 ] && [ "$database_damaged" = false ]; then
 		echo "Database integrity check passed."
+	elif [ "$database_damaged" = false ]; then
+		echo "Database integrity check inconclusive, starting anyway: $(printf '%s\n' "$database_check_output" | head -n 1)"
+		keep_notification=true
 	else
 		echo "Database integrity check failed; sqlite3 output follows:"
 		if [ -n "$database_check_output" ]; then
@@ -114,16 +128,20 @@ Links created after that backup are lost.'
 			--arg message "$notification_message" \
 			--arg notification_id "$notification_id" \
 			'{title: $title, message: $message, notification_id: $notification_id}')"
-		supervisor_post /core/api/services/persistent_notification/create "$notification_body" || true
+		supervisor_post /core/api/services/persistent_notification/create "$notification_body" ||
+			echo "Could not create the Home Assistant notification."
 		exit 1
 	fi
 else
 	echo "Database integrity check skipped: /data/urls.sqlite does not exist."
 fi
 
-dismiss_body="$(jq -n --arg notification_id "$notification_id" \
-	'{notification_id: $notification_id}')"
-supervisor_post /core/api/services/persistent_notification/dismiss "$dismiss_body" || true
+# Clear a notification from an earlier failed start, but not on an inconclusive check.
+if [ "${keep_notification:-false}" = false ]; then
+	dismiss_body="$(jq -n --arg notification_id "$notification_id" \
+		'{notification_id: $notification_id}')"
+	supervisor_post /core/api/services/persistent_notification/dismiss "$dismiss_body" || true
+fi
 
 cd /app
 exec /app/chhoto-url
