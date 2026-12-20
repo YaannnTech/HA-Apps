@@ -1,3 +1,7 @@
+# 2.0.2.4
+
+- Add `GET /api/phonebooks` and `POST /api/phonebook/add` to the local API on `127.0.0.1`, so the PhoneBlock integration can list the Fritz!Box phonebooks and add a caller as a contact. Like the other local API calls, they answer only from the Home Assistant host.
+
 # 2.0.2.3
 
 - Open the web UI through Home Assistant also from outside the home network (Home Assistant Cloud, a reverse proxy or Tailscale). With current Home Assistant versions the service saw the browser's address and refused it as not local.

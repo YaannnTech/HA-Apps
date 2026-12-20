@@ -44,18 +44,22 @@ These options are on the app's **Configuration** tab in Home Assistant. Changes 
 
 ## Local API
 
-Software on the Home Assistant host, such as an integration or an automation, can reach four API calls on `127.0.0.1` at the Ingress port without Ingress authentication. The app log shows the address at start.
+Software on the Home Assistant host, such as an integration or an automation, can reach six API calls on `127.0.0.1` at the Ingress port without Ingress authentication. The app log shows the address at start.
 
 - `GET /api/calls`
 - `GET /api/status`
+- `GET /api/phonebooks`
 - `POST /api/rate`
 - `POST /api/whitelist`
+- `POST /api/phonebook/add`
 
 Only these method and path pairs are open. Notes:
 
 - Use `127.0.0.1`, not `localhost` (which can resolve to `::1`, where the app does not listen).
 - The Ingress port is assigned by the Supervisor, so use the address from the app log.
 - `GET /api/status` also returns read-only settings, such as the webhook URL and the SIP user, but no passwords.
+- `POST /api/phonebook/add` writes to the Fritz!Box phonebook. For a caller rated as spam, it also moves the number onto the user's PhoneBlock whitelist, lifting their own blacklist entry.
+- Both phonebook calls answer 409 `no_fritzbox` without the Fritz!Box setup from the SIP wizard.
 - Every other path and method from `127.0.0.1`, and every request from other addresses that do not come through Ingress, is rejected with 403 (except `/health`, which only answers `ok`). Settings can only be changed through Ingress.
 
 The [PhoneBlock integration](https://github.com/YaannnTech/HA-PhoneBlock-Integration) uses this API. It finds the app and its port by itself, so you do not need the address from the log for it.
