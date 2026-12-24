@@ -211,6 +211,10 @@ quiet_log() {
 # list tells this app from a Raspberry Pi install ("Linux").
 export PHONEBLOCK_PLATFORM="Linux; HA"
 
+# Since 2.0.3 the service logs only warnings and errors by default. Keep the
+# INFO lines (calls, webhook, blocklist sync, registration) in the app log.
+export PHONEBLOCK_LOG_LEVEL=info
+
 dongle_args=(--web 0 --web-bind 127.0.0.1
     --web-port-file "${WEB_PORT_FILE}" --config "${CONFIG_FILE}")
 if bashio::config.true 'verbose_log'; then
