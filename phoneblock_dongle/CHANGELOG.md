@@ -1,3 +1,13 @@
+# 2.0.3-rc4-1
+
+- **ATTENTION, this is a pre-release:** The final PhoneBlock 2.0.3 is not out yet. To stay on the stable version 2.0.2, skip this update. The app moves to the final 2.0.3 with a later update, and installs from PhoneBlock's beta channel until then.
+- **Create a backup when you update.** If something does not work, you can go back to 2.0.2.4: Turn off **Auto update** for the app, then restore PhoneBlock from that backup under **Settings -> System -> Backups**. Calls recorded in the list after the backup are lost. Please also [report the problem](https://github.com/YaannnTech/HA-Apps/issues).
+- Update to PhoneBlock firmware 2.0.3-rc4 (package `phoneblock-dongle` 2.0.3~rc4). Firmware release notes: [2.0.3](https://github.com/haumacher/phoneblock/blob/dongle-v2.0.3-rc4/phoneblock-dongle/firmware/release-notes/2.0.3.md).
+- The web UI now has a start page with the status and the call list, and a separate settings page, reached through **Settings** in the header (haumacher/phoneblock#844).
+- Saving the webhook address now works inside Home Assistant. Up to 3 addresses are possible, and a button sends a test event (haumacher/phoneblock#845, haumacher/phoneblock#843).
+- The web UI no longer shows the access protection section, which could not work inside Home Assistant (haumacher/phoneblock#845).
+- New options in the web UI, off by default: Answer calls without caller ID with an announcement (haumacher/phoneblock#847), and block the numbers of a CardDAV address book (haumacher/phoneblock#765).
+
 # 2.0.2.4
 
 - Add `GET /api/phonebooks` and `POST /api/phonebook/add` to the local API on `127.0.0.1`, so the PhoneBlock integration can list the Fritz!Box phonebooks and add a caller as a contact. Like the other local API calls, they answer only from the Home Assistant host.
