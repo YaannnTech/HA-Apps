@@ -1,3 +1,10 @@
+# 2.0.3.1
+
+- Update to the final PhoneBlock firmware 2.0.3 (package `phoneblock-dongle` 2.0.3). Firmware release notes: [2.0.3](https://github.com/haumacher/phoneblock/blob/dongle-v2.0.3/phoneblock-dongle/firmware/release-notes/2.0.3.md).
+- The app installs from PhoneBlock's stable channel again instead of the beta channel.
+- Coming from 2.0.3-rc4-1, nothing changes in use. The changes since 2.0.2 are listed under 2.0.3-rc4-1 below.
+- The firmware release notes say that access from the internet no longer works. This does not affect the app: You open its web UI through Home Assistant as before, also when you are not at home.
+
 # 2.0.3-rc4-1
 
 - **ATTENTION, this is a pre-release:** The final PhoneBlock 2.0.3 is not out yet. To stay on the stable version 2.0.2, skip this update. The app moves to the final 2.0.3 with a later update, and installs from PhoneBlock's beta channel until then.
