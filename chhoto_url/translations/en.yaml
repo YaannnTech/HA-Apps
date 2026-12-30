@@ -17,3 +17,6 @@ configuration:
   redirect_method:
     name: Redirect Method
     description: HTTP redirect used when a short link is resolved. "Permanent" (308) is recommended; "Temporary" (307) avoids browser caching of the redirect.
+  recover_database:
+    name: Recover database
+    description: Only for a damaged database. Restores the newest usable copy at the next start, or else the links still readable. Some links may be lost.

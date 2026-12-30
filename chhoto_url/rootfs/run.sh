@@ -83,9 +83,91 @@ fi
 export CHHOTO_SESSION_MASTER_KEY
 CHHOTO_SESSION_MASTER_KEY="$(cat "$session_key_file")"
 
+database=/data/urls.sqlite
+recovery_dir=/data/recovery-tmp
+recovered_database="$recovery_dir/recovered.sqlite"
 notification_id=chhoto_url_database_damaged
-if [ -f /data/urls.sqlite ]; then
-	if database_check_output="$(sqlite3 -readonly -cmd '.timeout 5000' /data/urls.sqlite 'PRAGMA integrity_check;' 2>&1)"; then
+
+notify() {
+	notification_body="$(jq -n --arg notification_id "$1" --arg title "$2" --arg message "$3" \
+		'{title: $title, message: $message, notification_id: $notification_id}')"
+	supervisor_post /core/api/services/persistent_notification/create "$notification_body" ||
+		echo "Could not create the Home Assistant notification."
+}
+
+# The Supervisor replaces all options at once, so send the current ones back with only this one changed.
+disable_recover_option() {
+	new_options="$(supervisor_get /addons/self/info |
+		jq -c '.data.options | objects | {options: (. + {recover_database: false})}' 2>/dev/null || true)"
+	if [ -n "$new_options" ] && supervisor_post /addons/self/options "$new_options"; then
+		echo "Turned off the option Recover database."
+	else
+		echo "Could not turn off the option Recover database; turn it off on the Configuration tab."
+	fi
+}
+
+# Checks a work copy and sets link_count. Needs at least one link: On the first start, upstream backs up
+# a database without any table, and that copy passes integrity_check too.
+usable_copy() {
+	[ "$(sqlite3 "$1" 'PRAGMA integrity_check;' 2>/dev/null)" = ok ] || return 1
+	link_count="$(sqlite3 "$1" 'SELECT count(*) FROM urls;' 2>/dev/null)" || return 1
+	[ "$link_count" -gt 0 ] || return 1
+	# Leave WAL mode, so the copy is one complete file; upstream sets the mode again at start.
+	sqlite3 "$1" 'PRAGMA journal_mode=DELETE;' >/dev/null 2>&1
+}
+
+# Puts a checked database at $recovered_database and describes it in $recovery_source.
+# Works only on copies, so the damaged database stays as it is if nothing usable is found.
+find_recovered_database() {
+	rm -rf "$recovery_dir"
+	mkdir -p "$recovery_dir" || return 1
+
+	# Newest first, by the time in the name: urls.sqlite.<init|daily>.<time>Z
+	for backup_name in $(find /data/backups -maxdepth 1 -type f -name 'urls.sqlite.*Z' 2>/dev/null |
+		sed 's#.*/##' | sort -t . -k 4 -r); do
+		rm -f "$recovered_database"*
+		if cp "/data/backups/$backup_name" "$recovered_database" && usable_copy "$recovered_database"; then
+			recovery_source="the app's own backup from $(echo "${backup_name##*.}" |
+				sed -E 's/^(.{10})T(..)-(..)-..Z$/\1 \2:\3 UTC/')"
+			recovery_loss="Links created or changed after that time are lost."
+			return 0
+		fi
+		echo "Skipping backup $backup_name: Damaged or without links."
+	done
+
+	echo "No usable backup in the app's storage, reading the links from the damaged database."
+	rm -f "$recovered_database"*
+	cp "$database" "$recovery_dir/damaged.sqlite" || return 1
+	if [ -f "$database-wal" ]; then
+		cp "$database-wal" "$recovery_dir/damaged.sqlite-wal" || return 1
+	fi
+	sqlite3 "$recovery_dir/damaged.sqlite" .recover 2>/dev/null |
+		sqlite3 "$recovered_database" >/dev/null 2>&1 || true
+	# The search index may be damaged too, or still list lost links; it can be rebuilt from the links.
+	sqlite3 "$recovered_database" "INSERT INTO urls_fts(urls_fts) VALUES('rebuild');" >/dev/null 2>&1 || true
+	usable_copy "$recovered_database" || return 1
+	recovery_source="the readable parts of the damaged database"
+	recovery_loss="Some links may be missing or outdated."
+}
+
+# Keeps the damaged database under a new name. The last step replaces it in one go: If the app is
+# stopped before that, the damaged database is still in place and the next start finds it again.
+install_recovered_database() {
+	damaged_copy="$database.damaged-$(date -u +%Y-%m-%dT%H-%M-%SZ)"
+	ln "$database" "$damaged_copy" || return 1
+	# These belong to the damaged database; SQLite could apply an old -wal file to the new one.
+	if [ -f "$database-wal" ]; then
+		mv "$database-wal" "$damaged_copy-wal" || return 1
+	fi
+	rm -f "$database-shm"
+	sync
+	mv -f "$recovered_database" "$database" || return 1
+	sync
+}
+
+recover_database="$(get_bool_option recover_database false)"
+if [ -f "$database" ]; then
+	if database_check_output="$(sqlite3 -readonly -cmd '.timeout 5000' "$database" 'PRAGMA integrity_check;' 2>&1)"; then
 		database_check_status=0
 	else
 		database_check_status=$?
@@ -104,6 +186,7 @@ if [ -f /data/urls.sqlite ]; then
 
 	if [ "$database_check_status" -eq 0 ] && [ "$database_damaged" = false ]; then
 		echo "Database integrity check passed."
+		[ "$recover_database" = False ] || disable_recover_option
 	elif [ "$database_damaged" = false ]; then
 		echo "Database integrity check inconclusive, starting anyway: $(printf '%s\n' "$database_check_output" | head -n 1)"
 		keep_notification=true
@@ -115,25 +198,54 @@ if [ -f /data/urls.sqlite ]; then
 		else
 			echo "Database integrity check: (no output)"
 		fi
-		echo "Creating Home Assistant notification for damaged database."
-		notification_message='The app found errors in its link database and stopped so it does not overwrite good data.
 
-1. Go to [Settings > System > Backups](/config/backup) and pick the most recent backup from before the problem started.
+		if [ "$recover_database" = True ]; then
+			echo "Recover database is on, looking for a usable copy."
+			if find_recovered_database && install_recovered_database; then
+				rm -rf "$recovery_dir"
+				echo "Database recovered from $recovery_source, links: $link_count."
+				echo "The damaged database was kept as $damaged_copy."
+				disable_recover_option
+				notify chhoto_url_database_recovered "Chhoto URL: Database recovered" \
+					"The app restored $link_count link(s) from $recovery_source. $recovery_loss"
+			else
+				rm -rf "$recovery_dir"
+				echo "Database recovery failed."
+				disable_recover_option
+				notify "$notification_id" "Chhoto URL: Database recovery failed" \
+					'The app could not recover its link database and stopped. The damaged database was not deleted.
+
+If you have a Home Assistant backup from before the problem started:
+
+1. Go to [Settings > System > Backups](/config/backup).
+2. Restore only the Chhoto URL app from that backup, not the whole system.
+3. Start the app.'
+				exit 1
+			fi
+		else
+			echo "Creating Home Assistant notification for damaged database."
+			notify "$notification_id" "Chhoto URL: Database damaged" \
+				'The app found errors in its link database and stopped so it does not overwrite good data.
+
+**If you have a Home Assistant backup from before the problem started:**
+
+1. Go to [Settings > System > Backups](/config/backup) and pick the most recent one from before that time.
 2. Restore only the Chhoto URL app from it, not the whole system.
 3. Start the app. This message disappears once the database passes the check.
 
-Links created after that backup are lost.'
-		notification_body="$(jq -n \
-			--arg title "Chhoto URL: Database damaged" \
-			--arg message "$notification_message" \
-			--arg notification_id "$notification_id" \
-			'{title: $title, message: $message, notification_id: $notification_id}')"
-		supervisor_post /core/api/services/persistent_notification/create "$notification_body" ||
-			echo "Could not create the Home Assistant notification."
-		exit 1
+Links created after that backup are lost.
+
+**If you do not have such a backup:**
+
+1. Open the Configuration tab of the Chhoto URL app, turn on **Recover database** and save.
+2. Start the app. It restores its newest usable copy, or else the links it can still read.
+
+Some links may be lost.'
+			exit 1
+		fi
 	fi
 else
-	echo "Database integrity check skipped: /data/urls.sqlite does not exist."
+	echo "Database integrity check skipped: $database does not exist."
 fi
 
 # Clear a notification from an earlier failed start, but not on an inconclusive check.
