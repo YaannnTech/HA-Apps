@@ -1,5 +1,5 @@
 name: "Chhoto URL"
-version: "7.11.13.1"
+version: "7.11.17.2"
 slug: chhoto_url
 description: Run Chhoto URL, a simple selfhosted URL shortener, as a Home Assistant app
 url: https://github.com/YaannnTech/HA-Apps/tree/main/chhoto_url
@@ -21,6 +21,7 @@ options:
   public_mode: false
   enable_wal_mode: true
   redirect_method: Permanent
+  recover_database: false
 schema:
   password: "password?"
   site_url: "str?"
@@ -28,6 +29,7 @@ schema:
   public_mode: bool
   enable_wal_mode: bool
   redirect_method: "list(Permanent|Temporary)"
+  recover_database: bool
 map:
   - type: data
     read_only: false

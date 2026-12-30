@@ -39,13 +39,19 @@ All settings are on the app's **Configuration** tab:
 | **Allow public link creation** | Lets anyone create short links without the admin password. |
 | **Enable WAL database mode** | Recommended for better performance; the database already lives in the app's persistent storage. |
 | **Redirect Method** | `Permanent` (308, default) or `Temporary` (307). |
+| **Recover database** | Only for a damaged database, see [Database check](#database-check). Off by default, turns itself off after use. |
 
 Optional settings without a value are hidden; enable **Show unused optional configuration options** on the Configuration tab to see them.
 
 ## Database check
 
-The app checks the link database before starting. If the check finds damage, the app stops and shows a Home Assistant notification. Restore only the Chhoto URL app from
-**Settings > System > Backups**. Once the database passes the check, the notification disappears.
+The app checks the link database before starting. If the check finds damage, the app stops and shows a Home Assistant notification. There are two ways to fix it:
+
+- **With a Home Assistant backup from before the damage:** Restore only the Chhoto URL app from **Settings > System > Backups**.
+- **Without one:** Turn on **Recover database** on the Configuration tab, save and start the app. It restores the newest usable copy from its own storage.
+  Links created or changed after that copy are lost. If there is no usable copy, the app reads the links it can from the damaged database, and some may be missing.
+
+A notification shows what was restored. The damaged database is kept in the app's storage as `urls.sqlite.damaged-<date>`. Once the database passes the check, the damage notification disappears.
 
 ## Related links
 

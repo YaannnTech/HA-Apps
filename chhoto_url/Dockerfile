@@ -1,4 +1,4 @@
-FROM sintan1729/chhoto-url:7.11.13-alpine
+FROM sintan1729/chhoto-url:7.11.17-alpine
 
 ARG BUILD_VERSION
 ARG BUILD_ARCH

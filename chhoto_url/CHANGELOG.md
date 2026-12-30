@@ -1,3 +1,15 @@
+# 7.11.17.2
+
+- Update Chhoto URL to upstream release 7.11.17 (includes 7.11.14, 7.11.15 and 7.11.16).
+- Security: With **Allow public link creation** on (off by default), new links from visitors who are not logged in are now processed a limited number at a time, so a burst of them does not block other requests ([advisory][GHSA-x74f-mgw8-cxh3]).
+- New option **Recover database** for a damaged link database when there is no Home Assistant backup from before the damage. It restores the newest usable copy from the app's own storage, or else the links that can still be read.
+- The damaged database is kept, the option turns itself off afterwards, and a notification shows what was restored.
+- Database backups are now written with SQLite's `VACUUM INTO`, and leftover `-shm` and `-wal` files are removed together with old backups.
+
+See the [upstream releases](https://github.com/SinTan1729/chhoto-url/releases) for details.
+
+[GHSA-x74f-mgw8-cxh3]: https://github.com/SinTan1729/chhoto-url/security/advisories/GHSA-x74f-mgw8-cxh3
+
 # 7.11.13.1
 
 - Update Chhoto URL to upstream release 7.11.13 (includes 7.11.11 and 7.11.12).
