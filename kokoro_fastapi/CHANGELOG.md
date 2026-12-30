@@ -1,3 +1,8 @@
+# 0.11.1.1
+
+- Update Kokoro-FastAPI to [v0.11.1](https://github.com/remsky/Kokoro-FastAPI/releases/tag/v0.11.1): Times with seconds, years like 1903, number and time ranges, and money amounts are read correctly. For example, `10:30:00` is now "ten thirty" instead of "ten thirty and zero seconds".
+- Also new upstream since [v0.11.0](https://github.com/remsky/Kokoro-FastAPI/releases/tag/v0.11.0): Numbers, dates and currencies are read properly in Brazilian Portuguese, and SSML speaking rates like `+20%` work as intended. The new speed stretch and volume leveling settings are not exposed as app options.
+
 # 0.10.0.1
 
 - Update Kokoro-FastAPI to [v0.10.0](https://github.com/remsky/Kokoro-FastAPI/releases/tag/v0.10.0): Memory no longer keeps growing with every new text length, because the CPU image now uses the jemalloc memory allocator (remsky/Kokoro-FastAPI#594), and it is returned to the system when the app is idle.
